@@ -138,6 +138,7 @@ curl http://127.0.0.1:8080/v1/chat/completions \
 | [03-pitfalls.md](docs/03-pitfalls.md) | 踩坑全集:-cmoe、稀疏文件、进程回收、前端缓存、视频误判 |
 | [04-remote.md](docs/04-remote.md) | 远程调用：端口转发方案与完整参数 |
 | [05-inferssd-legacy.md](docs/05-inferssd-legacy.md) | InferSSD 自编译路线(备选,含 sm60 编译参数) |
+| [06-iq4xs-benchmark.md](docs/06-iq4xs-benchmark.md) | 🆕 IQ4_XS 部署与速度实测(常规 60~70、峰值~90 tok/s,含并发拐点) |
 
 ## 脚本
 
@@ -146,6 +147,7 @@ curl http://127.0.0.1:8080/v1/chat/completions \
 | `scripts/start_strata_detached.py` | 以独立进程组启动 Strata,避免被回收 |
 | `scripts/strata_tcp_proxy.py` | 零侵入 TCP 端口转发(远程调用用) |
 | `scripts/download_engine.py` | 修复稀疏文件坑的引擎分段下载器 |
+| `scripts/benchmark.py` | 🆕 压测脚本:单请求峰值 / 并发吞吐 / 长上下文(并发上限 8) |
 
 脚本中的路径已全部改为环境变量 / 命令行参数,无个人路径、内网 IP 或账号信息。
 
@@ -155,9 +157,12 @@ curl http://127.0.0.1:8080/v1/chat/completions \
 |:--|:--|
 | Strata 无 MTP,短提示 | Decode **44.2 tok/s**,Prefill **144 tok/s** |
 | Strata + MTP,短/正式回答 | 稳定 **40~53 tok/s**,峰值 **53~60+** |
+| **IQ4_XS + MTP,常规** | **60~70 tok/s**(比 Q4_K_M 快约 50%) |
+| **IQ4_XS + MTP,峰值** | **~90 tok/s**(MTP 接受率 100%) |
 | Strata 无 MTP,超长 thinking 整轮均值 | ~31.7 tok/s |
 | InferSSD 自编译 sm60 | 20~21 tok/s |
 | `-cmoe`(错误配置) | ~4 tok/s |
+| 并发 16(危险) | 🚨 总吞吐掉到 35 tok/s,服务崩溃 |
 
 > 速度受回答阶段影响明显。比较配置时必须**固定提示、上下文长度和回答阶段**,否则数据不可比。
 
